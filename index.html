@@ -807,15 +807,29 @@ function vRaces(){
  const t=today();
  const list=EV.filter(e=>e.type==='race').map(e=>{const d=D(e.d);return `<div class="ev${d<t?' past':''}"><div class="evd"><b>${d.getDate()}</b><span>${MOIS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</span></div>
   <div class="sp"><b>${esc(e.t)}</b><div class="note">${esc(e.place)}</div><div>Objectif <b>${esc(e.goal)}</b></div></div></div>`;}).join('');
- const other=[['Ironman Les Sables-d\'Olonne (Full réel)','27 juin 2027','3,8 / 180 / 42,2 — à aller voir en spectateur ou bénévole : parfait pour repérer le parcours.'],
-  ['Triathlon de Biscarrosse · M','juin 2027','Alternative au Moun. Lac, très roulant.'],
-  ['Triathlon des Pyrénées · L/M','juin 2027','Saint-Lary-Soulan (65). Montagne : bonne sortie vélo.'],
-  ['Tri Race Saint-Paul-lès-Dax · S','avril 2027','Bon premier format court pour roder les transitions.'],
+ const other=[['Tarbes & environs (triathlons 2027)'],
+  ['La Pyrénéa (neige)','28 mars 2027','Pau → Gourette (64) · solo ou relais à 3 · confirmée'],
+  ['BIGorre Man – Tri des Coteaux','mai 2027','Coussan (65) · XS, S, M, jeunes · à confirmer'],
+  ['POP Triathlon de Guiche','mai 2027','Guiche (64) · S, M, L · à confirmer'],
+  ['Triathlon de Luchon','5 juin 2027','Bagnères-de-Luchon (31) · court, half · annoncée'],
+  ['Triathlon de Pau','juin 2027','Pau (64) · S, M, cross, jeunes · à confirmer'],
+  ['SwimRun & Cross Tri du Lac','juin 2027','Lourdes (65) · swimrun, cross · à confirmer'],
+  ['Triathlon des Pyrénées','26-27 juin 2027','Saint-Lary-Soulan (65) · XS, S, M, L · annoncée. Montagne : bonne sortie vélo.'],
+  ['Triathlon VautourMan','sept. 2027','Arrens-Marsous (65) · S, L · à confirmer'],
+  ['BalnéaMan','sept. 2027','Loudenvielle (65) · XXL, enfants · à confirmer'],
+  ['Mont-de-Marsan & environs (triathlons 2027)'],
+  ['Tri Race Saint-Paul-lès-Dax','avril 2027','Dax (40) · XS, S, enfants · à confirmer. Bon premier format court pour roder les transitions.'],
+  ['Triathlon de Mimizan','fin mai 2027','Mimizan (40) · XS, S, M, jeunes · à confirmer'],
+  ['Triathlon du Moun','juin 2027','Lac d\'Arjuzanx, Morcenx (40) · S, M, enfants · à confirmer'],
+  ['Triathlon de Biscarrosse','juin 2027','Biscarrosse (40) · XS, M, enfants · à confirmer. Lac, très roulant.'],
+  ['Challenge Vieux-Boucau','2-3 oct. 2027','Vieux-Boucau (40) · S, M, Middle (L) · confirmée'],
+  ['Triathlon d\'Hossegor','début oct. 2027','Hossegor (40) · XS, S · à confirmer. Fin de saison, format court.'],
+  ['Autres'],
+  ['Ironman Les Sables-d\'Olonne (Full réel)','27 juin 2027','3,8 / 180 / 42,2 — à aller voir en spectateur ou bénévole : parfait pour repérer le parcours.'],
   ['Les foulées roulées de Majouraou · 10 km','mai 2027','Mont-de-Marsan.'],
   ['Trail urbain de Saint-Pierre-du-Mont','juin 2027','Sortie fun hors plan.'],
-  ['Triathlon d\'Hossegor · S/XS','oct.','Fin de saison, format court.'],
   ['IRONMAN 70.3 Les Sables-d\'Olonne','2028','Le format réellement prévu aux Sables en 2028.']]
-  .map(o=>`<div class="ev"><div class="sp"><b>${o[0]}</b><div class="note">${o[1]} · ${o[2]}</div></div></div>`).join('');
+  .map(o=>o.length===1?`<h3>${o[0]}</h3>`:`<div class="ev"><div class="sp"><b>${o[0]}</b><div class="note">${o[1]} · ${o[2]}</div></div></div>`).join('');
  return `<div class="card"><h2>Courses du plan</h2>${list}</div>
  <div class="card"><h2>Autres courses repérées</h2>${other}<p class="note">Dates à confirmer sur les sites des organisateurs : la plupart des éditions 2027-2028 ne sont pas encore publiées. Si une date bouge, décale simplement le chrono test au week-end le plus proche.</p></div>`;
 }

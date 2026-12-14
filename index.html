@@ -213,12 +213,12 @@ function myPaces(v){const p=paces(v),ef=ST.ef||360,sp=ST.sprint||210,a=ST.efV||3
  const r=1-0.5*(1-Emid(v)/Emid(a)),e=ef*r;p.E=[Math.max(e-5,p.M+20),e+15];
  p.R=Math.min(p.R,sp*1.2*r);p.V=Math.min(secKm(velAt(v)),p.R+18);return p;}
 function paces(v){const M=raceSec(v,42195)/42.195;return{
- E:[secKm(velAt(.72*v)),secKm(velAt(.63*v))],M,S:raceSec(v,21097.5)/21.0975,K10:raceSec(v,10000)/10,
+ E:[Math.max(320,secKm(velAt(.72*v))),Math.max(350,secKm(velAt(.63*v)))], // endurance plafonnée à 5:20-5:50 : les sorties longues restent facilesM,S:raceSec(v,21097.5)/21.0975,K10:raceSec(v,10000)/10,
  T:secKm(velAt(.88*v)),I:secKm(velAt(.975*v)),R:secKm(velAt(1.06*v)),IM:M+55};}
-const BASE_RUNS=[{d:'2026-10-11',dist:21110,sec:7072,label:'Semi des Landes (11 oct. 2026)'},{d:'2026-10-20',dist:10000,sec:3240,label:'10 km en 54:00'},{d:'2026-10-20',thr:275,label:'Seuil Garmin 4:35/km'}];
+const BASE_RUNS=[{d:'2026-10-11',dist:21110,sec:7072,label:'Semi des Landes (11 oct. 2026)'},{d:'2026-10-20',dist:10000,sec:3240,label:'10 km en 54:00'},{d:'2026-10-20',thr:275,label:'Seuil Garmin 4:35/km'},{d:'2026-12-12',dist:10000,sec:2362,label:'10 km en 39:22 sur tapis (12 déc. 2026)'}];
 function vdotThr(sec){return vo2(1000/(sec/60))/0.88;}
-// Progression prévue (VDOT) à partir du seuil 4:35 : semi 1h40 (7 fév. 27) → 10 km 44:00 (7 mars 27) → 10 km 43:30 (juil. 27) → semi 1h36 (sept. 27) → marathon 3h25 (oct. 27) → semi 1h34 (fév. 28) → 10 km 42:30 (mars 28)
-const VDOT_PLAN=[['2026-10-20',45.6],['2027-02-07',46.2],['2027-03-07',46.5],['2027-07-11',47],['2027-09-19',47.4],['2027-10-10',47.5],['2028-02-20',48.2],['2028-03-12',48.4],['2028-06-18',48.8]];
+// Recalé le 14 déc. 2026 après le 10 km en 39:22 sur tapis (VDOT ≈ 53, retenu prudemment à 51) : semi 1h27 (7 fév. 27) → 10 km 38:30 (7 mars 27). Ancien plan : à partir du seuil 4:35 : semi 1h40 (7 fév. 27) → 10 km 44:00 (7 mars 27) → 10 km 43:30 (juil. 27) → semi 1h36 (sept. 27) → marathon 3h25 (oct. 27) → semi 1h34 (fév. 28) → 10 km 42:30 (mars 28)
+const VDOT_PLAN=[['2026-10-20',45.6],['2026-12-14',51],['2027-02-07',52.2],['2027-03-07',53],['2027-07-11',53.5],['2027-09-19',53.9],['2027-10-10',54],['2028-02-20',54.7],['2028-03-12',54.9],['2028-06-18',55.3]];
 function interp(pts,d){const t=d.getTime();if(t<=D(pts[0][0]).getTime())return pts[0][1];for(let i=1;i<pts.length;i++){const a=D(pts[i-1][0]).getTime(),b=D(pts[i][0]).getTime();if(t<=b)return pts[i-1][1]+(pts[i][1]-pts[i-1][1])*(t-a)/(b-a);}return pts[pts.length-1][1];}
 function runTests(){return BASE_RUNS.concat(ST.runTests||[],logTests()).map(r=>Object.assign({v:r.thr?vdotThr(r.thr):vdotOf(r.dist,r.sec)},r)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);}
 function measuredVdot(){const t=runTests();return t[t.length-1].v;}
@@ -261,6 +261,8 @@ function EF(min,extra){min=Math.round(min);return run('Endurance fondamentale',m
 function longRun(min,extra){const s=run('Sortie longue',min,'',1);s.lx=extra||'';return s;}
 function longRunKm(km,extra){const s=run('Sortie longue',km*6,`${km} km à {E} (≈ {lt${km}})${extra||''}. Pars 15 s/km plus lent les 3 premiers km. Ravitaillement : voir l'encadré 🍌 Nutrition du jour.`,1);s.km=km;return s;}
 // distance de la sortie longue du samedi : 20 km minimum
+// Reprise progressive des sorties longues après le changement de chaussures (le 42 km du 7 nov. n'a pas pu se faire)
+const LR_FIX={'2026-12-19':24,'2026-12-26':28};
 const LRKM={fond:[30,32],reprise:[30,32],v10:[30,34],semi:[30,32],ete:[30,32],trans:[30,30],hiver:[30,34]};
 function kmFor(ph,k,n,rec){
  if(ph.k==='build')return [30,30,32,30,32,34,30,0,30,30,32][k];
@@ -308,7 +310,7 @@ const PH=[
  {k:'fond',n:'Vitesse & seuil',col:'#fc6b3f',s:'2026-11-30',e:'2026-12-20',lr:[80,95],br:[120,150],sw:[2400,2600],legs:'force',
   obj:"3 séances d'intensité par semaine (VMA, tempo, seuil) + sortie longue le samedi."},
  {k:'v10',n:'Spécifique semi & 10 km',col:'#ff8fb1',s:'2026-12-21',e:'2027-03-07',lr:[80,100],br:[120,165],sw:[2400,3000],legs:'force',
-  obj:"Allure semi et allure 10 km : semi en 1h40 le 7 février, 10 km en 44:00 le 7 mars."},
+  obj:"Allure semi et allure 10 km : semi en 1h27 le 7 février, 10 km en 38:30 le 7 mars."},
  {k:'semi',n:'Triathlon M & vitesse',col:'#ffcc4d',s:'2027-03-08',e:'2027-05-16',lr:[95,115],br:[150,180],sw:[2600,3000],legs:'force',
   obj:"On garde la vitesse acquise et on bascule vers le triathlon : premier M au BIGorre Man."},
  {k:'ete',n:'Été triathlon',col:'#7bd88f',s:'2027-05-17',e:'2027-07-18',lr:[90,110],br:[180,240],sw:[3000,3500],legs:'puiss',
@@ -340,10 +342,10 @@ const EV=[
  {d:'2026-11-04',type:'test',sp:'bike',t:'Test FTP 20 min',x:FTP_TEST},
  {d:'2027-01-31',type:'test',sp:'swim',t:'Test CSS natation',x:CSS_TEST},
  {d:'2027-02-10',type:'test',sp:'bike',t:'Test FTP 20 min',x:FTP_TEST},
- {d:'2027-02-07',type:'race',sp:'run',t:'Semi-marathon',goal:'1h40',place:'Semi local ou parcours plat mesuré',
-  x:"Objectif 1h40 (4:44/km). Km 1-3 à 4:48, puis 4:44, les 5 derniers km à fond. Gel au km 8 et 15."},
- {d:'2027-03-07',type:'race',sp:'run',t:'10 km',goal:'44:00',place:'10 km local ou parcours plat mesuré',
-  x:"Objectif 44:00 (4:24/km). Échauf. 20' + 4 accélérations. Pars à 4:26, régulier jusqu'au km 7, puis tout ce qui reste. Entre ton chrono dans Objectifs."},
+ {d:'2027-02-07',type:'race',sp:'run',t:'Semi-marathon',goal:'1h27',place:'Semi local ou parcours plat mesuré',
+  x:"Objectif 1h27 (4:07/km). Km 1-3 à 4:10, puis 4:07, les 5 derniers km à fond. Gel au km 8 et 15."},
+ {d:'2027-03-07',type:'race',sp:'run',t:'10 km',goal:'38:30',place:'10 km local ou parcours plat mesuré',
+  x:"Objectif 38:30 (3:51/km). 44:00 déjà battu (39:22 sur tapis le 12 déc.). Échauf. 20' + 4 accélérations. Pars à 3:53, régulier jusqu'au km 7, puis tout ce qui reste. Entre ton chrono dans Objectifs."},
  {d:'2027-04-25',type:'test',sp:'swim',t:'Test CSS natation',x:CSS_TEST},
  {d:'2027-05-16',type:'race',sp:'tri',t:'BIGorre Man · Triathlon M',goal:'< 2h35',place:'Coussan (65) · date à confirmer (mai 2027)',
   x:"1,5 km / 40 km / 10 km. Objectif < 2h35 : nage ~30', vélo ~1h18 en Z3 sans exploser dans les coteaux, course ~43'. Premier triathlon M : priorité aux transitions propres."},
@@ -563,7 +565,7 @@ function weekTpl(ph,k,n,S,rec,race){
    return [QP[(k+i+j++)%QP.length]];});}
  // samedi : sortie longue course ; dimanche : sortie longue vélo (+ enchaînement)
  const sat=W[5];W[5]=W[6];W[6]=sat;
- const km=kmFor(ph,k,n,rec);
+ const km=LR_FIX[key(add(D(ph.s),7*k+5))]??kmFor(ph,k,n,rec);
  W[5]=W[5].map(z=>z.lx!==undefined?longRunKm(km,z.lx):z).filter(z=>!(z.t==='Sortie longue'&&z.km===0));
  // natation uniquement le week-end : les nages de semaine sont regroupées samedi/dimanche
  {const KEEP={css:5,vit:4,im:4,ow:4,end:3,tech:2,recup:1};
@@ -787,8 +789,8 @@ function vGoals(){
  <div class="card"><h2>Ajouter un test de seuil</h2><div class="row"><input id="thr" type="text" placeholder="allure ex. 4:35" style="width:140px"><input id="thd" type="date" value="${key(today())}"></div>
   <div class="row" style="margin-top:8px"><button class="btn p" data-act="addthr">Enregistrer</button></div><p class="note">Allure moyenne des 20 dernières minutes du test 30 min.</p></div>
  <div class="card"><div class="row"><b class="sp">Ironman</b><span class="big" style="font-size:22px">&lt; 11h30</span></div><div class="note">18 juin 2028 · plan détaillé dans l'onglet Jour J. Étapes : triathlon M en mai 2027 → marathon en oct. 2027 → half test le 7 mai 2028 (&lt; 5h15).</div></div>
- ${g('10 km','44:00',2640,b10||pr10,b10?hms(b10)+' (chrono)':'≈ '+hms(pr10)+' (prédit)',3240,'Objectif le 7 mars 2027. Ensuite : 43:30 en juillet 2027 · 42:30 le 12 mars 2028.')}
- ${g('Semi-marathon','1h40',6000,bS||prS,bS?hms(bS)+' (chrono)':'≈ '+hms(prS),7072,'Objectif le 7 février 2027. Ensuite : 1h36 le 19 sept. 2027 · 1h34 le 20 fév. 2028.')}
+ ${g('10 km','38:30',2310,b10||pr10,b10?hms(b10)+' (chrono)':'≈ '+hms(pr10)+' (prédit)',3240,'Objectif le 7 mars 2027 sur route. Ancien objectif 44:00 battu le 12 déc. 2026 : 39:22 sur tapis.')}
+ ${g('Semi-marathon','1h27',5220,bS||prS,bS?hms(bS)+' (chrono)':'≈ '+hms(prS),7072,'Objectif le 7 février 2027 (relevé de 1h40 à 1h27 après ton 10 km).')}
  ${g('Marathon','3h30',12600,bM||prM,bM?hms(bM)+' (chrono)':'≈ '+hms(prM)+' (prédit)',15000,'Marathon des Landes ~10 oct. 2027 : 3h25 visé, 3h30 au maximum.')}
  ${g('Natation','1:45 /100 m',100,css,'CSS '+mss(css)+'/100 m',107,"Objectif : tenir 1:45/100 m sur 1500 m en continu (≈ CSS 1:40). Départ calé sur tes séances Garmin (2 km à 1:44 le 19 sept., séances habituelles 1:50-2:00). Étapes CSS : 1:46 (fév. 2027) · 1:44 (mai 2027) · 1:42 (sept. 2027) · 1:40 (2028). Le test CSS les confirme.")}
  <div class="card"><h2>Ajouter un chrono course</h2>
@@ -1051,7 +1053,7 @@ function vProg(){
  <div class="card"><h2>Forme</h2>${lineChart({series:[{name:'Score de forme',color:'var(--acc)',pts:Object.entries(ST.well||{}).map(([k,w])=>({x:D(k),y:wellScore(w,k)}))}],fmt:x=>Math.round(x),h:160,goal:{y:70,label:'feu vert ≥ 70'},empty:'Remplis « Forme du jour » chaque matin.'})}
   <h3>FC au réveil</h3>${lineChart({series:[{name:'FC repos',color:'var(--test)',pts:Object.entries(ST.well||{}).filter(([k,w])=>w.rhr).map(([k,w])=>({x:D(k),y:w.rhr}))}],fmt:x=>Math.round(x)+'',h:150,empty:'Note ta FC au réveil : +5 bpm au-dessus de ta moyenne = fatigue ou maladie qui arrive.'})}</div>
  <div class="card"><h2>Volume d'entraînement par semaine</h2>${vol}<p class="note">Heures de course + vélo + natation cochées (hors salle).</p></div>
- ${RC('10 km',10000,2640,'objectif 44:00')}${RC('Semi-marathon',21097.5,6000,'objectif 1h40')}${RC('Marathon',42195,12600,'objectif 3h30')}
+ ${RC('10 km',10000,2310,'objectif 38:30')}${RC('Semi-marathon',21097.5,5220,'objectif 1h27')}${RC('Marathon',42195,12600,'objectif 3h30')}
  <div class="card"><h2>Course · allures réalisées vs prévues</h2>${runCharts}</div>
  <div class="card"><h2>Vélo · vitesse moyenne</h2>${bike}<p class="note">Le « prévu » est une estimation sur plat ; avec du dénivelé ou du vent, compare surtout l'évolution.</p></div>
  <div class="card"><h2>Natation · allure /100 m</h2>${swim}</div>
